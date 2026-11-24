@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from typing import Optional
 
 
 def _int(name: str, default: int) -> int:
@@ -30,9 +31,13 @@ class Settings:
     send_interval: float = 0.0
     # How many received frames each receiver keeps for inspection.
     received_buffer: int = 5000
+    # Local temp disk directory holding spool segment files. Created at
+    # startup and removed (with all segment files) on clean shutdown.
+    spool_dir: Optional[str] = None
 
     @classmethod
     def from_env(cls) -> "Settings":
+        raw_spool = os.environ.get("SPOOL_DIR")
         return cls(
             receiver_host=os.environ.get("RECEIVER_HOST", "0.0.0.0"),
             receiver_a_port=_int("RECEIVER_A_PORT", 4789),
@@ -42,4 +47,5 @@ class Settings:
             egress_b_capacity=_int("EGRESS_B_CAPACITY", 100),
             send_interval=_float("SEND_INTERVAL", 0.0),
             received_buffer=_int("RECEIVED_BUFFER", 5000),
+            spool_dir=raw_spool or None,
         )

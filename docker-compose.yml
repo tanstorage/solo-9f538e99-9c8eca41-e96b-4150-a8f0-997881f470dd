@@ -11,3 +11,12 @@ services:
       EGRESS_A_CAPACITY: "100"
       EGRESS_B_CAPACITY: "50"
       SEND_INTERVAL: "0.001"
+      # Local temp disk backing the spill-to-disk pending queue.
+      SPOOL_DIR: "/var/lib/vxlan-drill/spool"
+    volumes:
+      # A named volume (real disk, not tmpfs) so backlogs survive RAM limits;
+      # the app creates the directory at start and removes it on clean stop.
+      - vxlan-spool:/var/lib/vxlan-drill/spool
+
+volumes:
+  vxlan-spool:

@@ -6,6 +6,14 @@ VXLAN_HEADER_LEN = 8
 VNI_MAX = 0xFFFFFF
 TEST_ETHERTYPE = 0x88B5  # IEEE 802.1 local experimental ethertype
 TEST_MAGIC = b"VXDR"
+# Length budget for drill frames. The API caps payload *text* at this many
+# UTF-8 bytes, so a complete inner Ethernet frame (14-byte header + payload)
+# never exceeds MAX_INNER_FRAME_LEN. These two constants define the worst-case
+# on-disk size used for the spool quota accounting.
+MAX_PAYLOAD_TEXT_BYTES = 1400
+ETHERNET_HEADER_LEN = 14
+# test payload = TEST_MAGIC (4) + seq (4) + text -> 14 + 8 + 1400
+MAX_INNER_FRAME_LEN = ETHERNET_HEADER_LEN + 4 + 4 + MAX_PAYLOAD_TEXT_BYTES  # 1422
 
 
 class MacError(ValueError):
